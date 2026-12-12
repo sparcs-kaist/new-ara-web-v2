@@ -3,7 +3,6 @@
 
 "use client";
 
-import Link from "next/link";
 import { ReactNode } from "react";
 
 interface LoginPageButtonProps {
@@ -19,8 +18,11 @@ export default function LoginPageButton({
   redirectUrl,
   children,
 }: LoginPageButtonProps) {
+  // next/link 를 쓰면 안 된다: prod 에선 sso_login URL 이 프론트와 같은 origin 이라
+  // Link 가 내부 페이지로 보고 RSC fetch(+prefetch)로 sso_login 을 한 번 더 호출한다.
+  // 그러면 session state 가 덮어써져 sso_login_callback 이 401 을 낼 수 있다.
   return (
-    <Link
+    <a
       href={redirectUrl}
       className={`
         inline-flex items-center justify-center gap-2 px-4 py-2
@@ -32,6 +34,6 @@ export default function LoginPageButton({
     >
       {icon && <span>{icon}</span>}
       {children}
-    </Link>
+    </a>
   );
 }
