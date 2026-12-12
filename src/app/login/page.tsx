@@ -50,6 +50,7 @@ export default function LoginPage() {
               <LoginPageButton
                 redirectUrl={loginUrl}
                 fontSize={18}
+                singleClick
                 icon={<Image src={"/Icon/login.svg"} alt="로그인 아이콘" width={16} height={16} />}
               >
                 SPARCS SSO로 로그인

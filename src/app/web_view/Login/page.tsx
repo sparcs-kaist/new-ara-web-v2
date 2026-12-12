@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import { AraLogo, Screen } from '@/app/web_view/_components';
 import { getBridge } from '@/app/web_view/_bridge';
 
@@ -21,8 +23,23 @@ import { getBridge } from '@/app/web_view/_bridge';
  * Django SSO endpoint and let it bounce us back to /web_view/Main.
  */
 export default function LoginPage() {
+    // sso_login 은 호출될 때마다 session state 를 덮어쓰므로, 연타로 두 번
+    // 호출되면 sso_login_callback 에서 state 가 어긋나 401 이 날 수 있다.
+    const startedRef = useRef(false);
+
+    // 뒤로가기로 bfcache 에서 복원되면 다시 누를 수 있게 초기화한다.
+    useEffect(() => {
+        const onPageShow = (e: PageTransitionEvent) => {
+            if (e.persisted) startedRef.current = false;
+        };
+        window.addEventListener('pageshow', onPageShow);
+        return () => window.removeEventListener('pageshow', onPageShow);
+    }, []);
+
     const onSsoLogin = async () => {
         if (typeof window === 'undefined') return;
+        if (startedRef.current) return;
+        startedRef.current = true;
 
         // Mirror Flutter's `WebViewCookieManager().clearCookies()` in
         // SparcsSSOPage.initState — without it, a stale Django session
