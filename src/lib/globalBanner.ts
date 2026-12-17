@@ -12,12 +12,12 @@ export interface GlobalBannerContent {
 }
 
 export const GLOBAL_BANNER: GlobalBannerContent = {
-  id: "2026-10-26",
+  id: "2026-12-18",
   message:
-    "10/27(화) 00:00 ~ 01:00 서비스 점검으로 인해 서비스 이용이 제한됩니다. 점검 시간 동안 불편을 드려 죄송합니다.",
+    "12/18(금) 02:00 ~ 03:00 서비스 점검으로 인해 서비스 이용이 제한됩니다. 점검 시간 동안 불편을 드려 죄송합니다.",
   link: "",
-  startAt: "2026-10-26T00:00:00+09:00",
-  endAt: "2026-10-27T01:00:00+09:00",
+  startAt: "2026-12-17T00:00:00+09:00",
+  endAt: "2026-12-18T03:00:00+09:00",
 };
 
 const DISMISSED_KEY = "ara-global-banner-dismissed";
