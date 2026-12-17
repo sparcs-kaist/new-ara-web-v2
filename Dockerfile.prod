@@ -1,4 +1,4 @@
-FROM node:lts-alpine AS builder
+FROM ghcr.io/sparcs-kaist/node:26.15.1-bookworm-slim@sha256:11d71b11671c4ee17b8fb16a489b5644c1f6db516d04d43de683384bbf2587cb AS builder
 WORKDIR /usr/src/app
 COPY ["package.json", "package-lock.json*", "npm-shrinkwrap.json*", "./"]
 ENV NEXT_PUBLIC_APP_ENV=production
@@ -6,7 +6,7 @@ RUN npm install --silent
 COPY . .
 RUN npm run build:server
 
-FROM node:lts-alpine AS runner
+FROM ghcr.io/sparcs-kaist/node:26.15.1-bookworm-slim@sha256:11d71b11671c4ee17b8fb16a489b5644c1f6db516d04d43de683384bbf2587cb AS runner
 ENV NEXT_PUBLIC_APP_ENV=production
 WORKDIR /usr/src/app
 COPY --from=builder /usr/src/app/.next ./.next
