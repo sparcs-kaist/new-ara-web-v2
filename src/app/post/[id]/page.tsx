@@ -449,15 +449,20 @@ export default function PostDetailPage() {
     if (window.confirm("정말로 이 게시물을 삭제하시겠습니까?")) {
       try {
         await deletePost(postId!, scope);
-        await invalidateArticleQueries();
+        // 지금 보고 있는 글은 서버에서 사라졌으므로, 상세 쿼리를 바로 refetch하면 404 → 에러 페이지로 넘어간다.
+        // stale 표시만 하고(refetchActive: false) 목록 페이지로 보낸다. 목록은 마운트될 때 새로 받아온다.
+        await invalidateArticleQueries({ refetchActive: false });
         alert("게시물이 삭제되었습니다.");
-        router.push(
+        // replace: 뒤로가기로 삭제된 글에 다시 들어가지 않도록 기록을 교체한다.
+        router.replace(
           scope?.courseId != null
             ? `/course_board/${scope.courseId}`
             : scope?.stdDeptId
               ? `/major_board/${scope.stdDeptId}`
-              : "/",
-        ); // 삭제 후 게시판 또는 홈으로 이동
+              : post?.parent_board?.slug
+                ? `/board?board=${post.parent_board.slug}`
+                : "/board",
+        ); // 삭제 후 글이 있던 게시판 목록으로 이동
       } catch (error: any) {
         console.error("게시물 삭제 실패:", error);
         const errorMessage =
