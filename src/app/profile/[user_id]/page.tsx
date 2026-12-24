@@ -178,7 +178,7 @@ export default function UserProfilePage() {
             <div className="container mx-auto md:px-20 sm:px-12 xs:px-8 px-4 py-0">
                 <div className="flex flex-col lg:flex-row gap-4">
                     <div className="lg:w-2/3 xl:w-3/4">
-                        <div className="bg-white rounded-lg shadow-sm md:p-6 sm:p-3">
+                        <div className="bg-white rounded-lg shadow-sm p-3 md:p-6">
                             <div className="mb-3">
                                 <div className="flex items-center mb-6">
                                     <div className="w-16 h-16 rounded-full overflow-hidden mr-4">

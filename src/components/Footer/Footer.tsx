@@ -6,7 +6,8 @@ import Link from "next/link";
 export default function Footer() {
   return (
     <footer className="w-full py-10 bg-white mt-8">
-      <div className="max-w-[1280px] mx-auto flex flex-col items-center text-center text-[#c9c9c9] text-sm">
+      {/* 좁은 화면에서 안내 문구가 화면 양 끝에 붙지 않도록 좌우 여백을 준다 */}
+      <div className="max-w-[1280px] mx-auto px-6 flex flex-col items-center text-center text-[#c9c9c9] text-sm">
         <div className="flex items-center gap-2 mb-2">
           <Image
             src="/SparcsLogo.svg"
