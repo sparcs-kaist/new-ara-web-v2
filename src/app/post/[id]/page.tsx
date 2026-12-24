@@ -22,6 +22,7 @@ import {
 } from "@/lib/api/post";
 import TextEditor from "@/components/TextEditor/TextEditor";
 import { formatPost } from "../util/getPost";
+import { useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import { formatDate } from "../util/formatDate";
 import CommentList from "@/app/post/components/CommentList";
@@ -111,6 +112,7 @@ export default function PostDetailPage() {
     //   });
   }, [postId]);
 
+  const qc = useQueryClient();
   const { data, isLoading, error } = usePost({
     postId: postId!,
     fromView: "all",
@@ -127,13 +129,26 @@ export default function PostDetailPage() {
   if (error) notFound();
 
   // post 데이터가 로드되면 기본 name_type 설정
+  // 의존성을 post 전체로 두면 좋아요/댓글 등으로 post 객체가 바뀔 때마다 다시 실행돼
+  // 사용자가 고른 익명 체크가 기본값으로 되돌아간다. 글이 바뀌거나 name_type이 바뀔 때만 실행한다.
+  const postIdForNameType = post?.id;
+  const postNameType = post?.name_type;
   useEffect(() => {
-    if (post) {
-      if (post.name_type & 1)
-        setSelectedNameType(1); // 닉네임 사용 가능하면 기본값
-      else if (post.name_type & 2) setSelectedNameType(2); // 익명만 가능하면 기본값
-    }
-  }, [post]);
+    if (postNameType == null) return;
+    if (postNameType & 1)
+      setSelectedNameType(1); // 닉네임 사용 가능하면 기본값
+    else if (postNameType & 2) setSelectedNameType(2); // 익명만 가능하면 기본값
+  }, [postIdForNameType, postNameType]);
+
+  // 투표 후 캐시 갱신.
+  // 화면은 setPost로 바로 바꾸지만, 글 상세 쿼리 캐시(staleTime 1분)는 예전 my_vote를 들고 있다.
+  // 그대로 두면 다른 페이지에 갔다가 1분 안에 돌아왔을 때 예전 투표 상태가 보이고,
+  // 그 상태로 다시 누르면 잘못된 action(예: 이미 누른 좋아요를 또 vote_positive)이 전송된다.
+  const invalidateAfterVote = (articleId: number) => {
+    qc.invalidateQueries({ queryKey: ["article", articleId] });
+    // 목록에도 좋아요 수가 보이므로 stale 표시만 해 두고, 다음에 목록을 열 때 새로 받아온다.
+    qc.invalidateQueries({ queryKey: ["articles"], refetchType: "none" });
+  };
 
   // 투표 후 게시물 상태 업데이트 함수 (로컬 계산 방식)
   const updatePostAfterVote = (
@@ -229,6 +244,7 @@ export default function PostDetailPage() {
       const action = post.my_vote === true ? "vote_cancel" : "vote_positive";
       await votePost(post.id, action);
       updatePostAfterVote(action);
+      invalidateAfterVote(post.id);
     } catch (error: any) {
       console.error("게시물 투표 오류:", error);
       // 서버에서 온 에러 메시지가 있으면 사용하고, 없으면 기본 메시지 사용
@@ -246,6 +262,7 @@ export default function PostDetailPage() {
       const action = post.my_vote === false ? "vote_cancel" : "vote_negative";
       await votePost(post.id, action);
       updatePostAfterVote(action);
+      invalidateAfterVote(post.id);
     } catch (error: any) {
       console.error("게시물 투표 오류:", error);
       const errorMessage =
@@ -273,6 +290,7 @@ export default function PostDetailPage() {
       const action = comment.my_vote === true ? "vote_cancel" : "vote_positive";
       await voteComment(commentId, action);
       updateCommentAfterVote(commentId, action);
+      if (post) invalidateAfterVote(post.id);
     } catch (error: any) {
       console.error("댓글 투표 오류:", error);
       const errorMessage =
@@ -301,6 +319,7 @@ export default function PostDetailPage() {
         comment.my_vote === false ? "vote_cancel" : "vote_negative";
       await voteComment(commentId, action);
       updateCommentAfterVote(commentId, action);
+      if (post) invalidateAfterVote(post.id);
     } catch (error: any) {
       console.error("댓글 투표 오류:", error);
       const errorMessage =
