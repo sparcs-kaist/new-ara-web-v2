@@ -59,9 +59,9 @@ const MyInfo = () => {
   const currentSearch = searches[tab];
 
   return (
-    <div className="flex flex-col lg:flex-row px-8 lg:px-[120px] py-4 gap-10">
-      {/* 좌측 프로필 + 설정 */}
-      <div className="hidden lg:flex lg:flex-col lg:w-[270px] flex-shrink-0 gap-4 items-center">
+    <div className="flex flex-col lg:flex-row px-4 sm:px-8 lg:px-[120px] py-4 gap-10">
+      {/* 좌측 프로필 + 설정 (모바일에서는 위에 쌓아서 보여 준다. 이전에는 lg 미만에서 숨겨져 설정·차단 목록에 들어갈 방법이 없었다) */}
+      <div className="flex flex-col w-full lg:w-[270px] flex-shrink-0 gap-4 items-center">
         <Profile />
         <SmallBoardMyInfo title="활동 기록">
           <MyActivity />
@@ -78,7 +78,7 @@ const MyInfo = () => {
       <div className="flex flex-col flex-1">
         <div className="flex justify-between items-end border-b border-gray-200 pb-3 mt-[17px]">
           {/* 탭 네비게이션 */}
-          <div className="relative flex gap-8">
+          <div className="relative flex gap-4 sm:gap-8 whitespace-nowrap">
             {TABS.map((t) => (
               <button
                 key={t}

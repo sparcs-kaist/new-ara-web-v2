@@ -44,7 +44,7 @@ export default function MajorBoard() {
             <div className="container mx-auto md:px-20 sm:px-12 xs:px-8 px-4 py-0">
                 <div className="flex flex-col lg:flex-row gap-4">
                     <div className="lg:w-2/3 xl:w-3/4">
-                        <div className="bg-white rounded-lg shadow-sm md:p-6 sm:p-3">
+                        <div className="bg-white rounded-lg shadow-sm p-3 md:p-6">
                             <div>
                                 <div className="flex items-start gap-1 mb-5">
                                     <Link href="/campus" className="w-9 h-9 flex items-center justify-center" aria-label="뒤로가기">

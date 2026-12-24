@@ -499,9 +499,9 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          <div className="flex flex-row w-full h-fit justify-between items-center">
+          <div className="flex flex-row flex-wrap w-full h-fit justify-between items-center gap-x-3 gap-y-1">
             <div
-              className={`flex flex-row gap-[4px] text-[#333333] items-center ${post.name_type === 1 ? "cursor-pointer" : ""}`}
+              className={`flex flex-row gap-[4px] text-[#333333] items-center min-w-0 ${post.name_type === 1 ? "cursor-pointer" : ""}`}
               onClick={() => {
                 if (post.name_type === 1)
                   router.push(`/profile/${post.created_by.id}`);
@@ -517,7 +517,7 @@ export default function PostDetailPage() {
                 <Image src="/Chevron.svg" alt="" width={20} height={20} />
               )}
             </div>
-            <div className="flex text-[#B5B5B5] text-sm" onClick={() => {}}>
+            <div className="flex text-[#B5B5B5] text-sm whitespace-nowrap" onClick={() => {}}>
               {`${formatDate(post.created_at)}  ·  조회 ${post.hit_count}`}
             </div>
           </div>
@@ -577,7 +577,8 @@ export default function PostDetailPage() {
         {/* 본문 */}
         <div className="flex flex-col gap-[40px]">
           <TextEditor content={post.content} editable={false} />
-          <div className="flex flex-row w-full h-fit justify-between items-center">
+          {/* 좋아요 2개 + 신고·공유·담아두기가 한 줄에 안 들어가는 폭에서는 줄바꿈한다 */}
+          <div className="flex flex-row flex-wrap w-full h-fit justify-between items-center gap-3">
             <div className="flex flex-row gap-[12px]">
               <div
                 className="flex flex-row gap-[4px] cursor-pointer text-[#ED3A3A] items-center"
@@ -602,7 +603,7 @@ export default function PostDetailPage() {
                 {post.negative_vote_count}
               </div>
             </div>
-            <div className="flex flex-row gap-[4px]">
+            <div className="flex flex-row flex-wrap gap-[4px] [&>*]:whitespace-nowrap">
               {post.is_mine ? (
                 <>
                   <button

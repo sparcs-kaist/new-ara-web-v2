@@ -6,7 +6,7 @@ import NavBarProfile from "@/components/NavBar/NavBarProfile";
 import { logout } from "@/lib/api/user";
 import { useMe } from "@/lib/query/user";
 
-export default function NavBarMore({ onClose }: { onClose: () => void }) {
+export default function NavBarMore({ onClose, top = 0 }: { onClose: () => void; top?: number }) {
   const [userId, setUserId] = useState<number | string>("");
   const { data: user_data } = useMe();
 
@@ -36,7 +36,13 @@ export default function NavBarMore({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="w-screen bg-white absolute top-[77px] left-0 shadow-md">
+    // NavBar 바로 아래부터 화면 끝까지 덮는다. (이전: absolute top-[77px] w-screen →
+    // 모바일 NavBar 높이 60px와 어긋나 틈으로 뒤 페이지가 비치고, 메뉴 아래로도 페이지가 보였다.
+    // w-screen은 스크롤바 폭만큼 가로 스크롤도 만든다.)
+    <div
+      className="fixed inset-x-0 bottom-0 z-50 overflow-y-auto overscroll-contain bg-white"
+      style={{ top }}
+    >
       <ul
         className="py-4 space-y-[14px]"
         style={{ paddingLeft: "clamp(20px, 5vw, 150px)" }}
