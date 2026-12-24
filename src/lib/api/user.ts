@@ -101,6 +101,7 @@ export const logout = async (userId: number | string) => {
   await queryClient.cancelQueries({ queryKey: ["me"] });
   const { data } = await http.delete(`/users/${userId}/sso_logout/`);
   queryClient.removeQueries({ queryKey: ["me"] });
+  queryClient.removeQueries({ queryKey: ["boards"] });
   return data;
 };
 
