@@ -279,11 +279,19 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
         }
     };
 
+    // 나가기/차단/삭제 후 채팅방 목록 캐시를 무효화한다.
+    // 목록 쿼리에 staleTime이 있어서, 이걸 안 하면 나간 방이 목록(채팅 페이지·홈)에 잠시 남아 있다.
+    const invalidateRoomLists = () => {
+        qc.invalidateQueries({ queryKey: ['chatRooms'] });
+        qc.invalidateQueries({ queryKey: ['home', 'chatRooms'] });
+    };
+
     const handleLeaveRoom = async () => {
         if (!roomId) return;
         if (window.confirm('정말로 이 채팅방을 나가시겠습니까?')) {
             try {
                 await leaveChatRoom(roomId);
+                invalidateRoomLists();
                 alert('채팅방을 나갔습니다.');
                 router.push(exitTo);
             } catch (error) {
@@ -298,6 +306,8 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
         if (window.confirm(`${dmPartner.user.profile?.nickname || '상대방'}님을 차단하시겠습니까?`)) {
             try {
                 await blockDM(dmPartner.user.id);
+                invalidateRoomLists();
+                qc.invalidateQueries({ queryKey: ['blockList'] });
                 alert('사용자를 차단했습니다.');
                 router.push(exitTo);
             } catch (error) {
@@ -312,6 +322,7 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
         if (window.confirm('이 채팅방을 차단하고 나가시겠습니까?')) {
             try {
                 await blockChatRoom(roomId);
+                invalidateRoomLists();
                 alert('채팅방을 차단하고 나갔습니다.');
                 router.push(exitTo);
             } catch (error) {
@@ -326,6 +337,7 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
         if (window.confirm('정말로 이 채팅방을 삭제하시겠습니까? 모든 대화 내용이 영구적으로 사라집니다.')) {
             try {
                 await deleteChatRoom(roomId);
+                invalidateRoomLists();
                 alert('채팅방을 삭제했습니다.');
                 router.push(exitTo);
             } catch (error) {
@@ -611,7 +623,7 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
                 />
             )}
 
-            <DeliveryRoomOverlays delivery={delivery} roomId={roomId} deleteError={deleteError} setDeleteError={setDeleteError} onLeft={() => router.replace(exitTo)} />
+            <DeliveryRoomOverlays delivery={delivery} roomId={roomId} deleteError={deleteError} setDeleteError={setDeleteError} onLeft={() => { invalidateRoomLists(); router.replace(exitTo); }} />
 
             {forbidden && (
                 <ConfirmDialog

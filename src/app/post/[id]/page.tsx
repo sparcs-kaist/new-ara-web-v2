@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { invalidateArticleQueries, queryClient } from "@/lib/queryClient";
 import {
   useParams,
   notFound,
@@ -125,6 +126,11 @@ export default function PostDetailPage() {
     if (data === undefined) return;
     setPost(formatPost({ data }));
   }, [data]);
+
+  // 글을 열면 서버의 '최근 본 글'이 바뀌므로 캐시를 무효화한다. (다음에 목록을 열 때 다시 받아옴)
+  useEffect(() => {
+    if (postId) queryClient.invalidateQueries({ queryKey: ["recentViewed"] });
+  }, [postId]);
 
   if (error) notFound();
 
@@ -355,6 +361,9 @@ export default function PostDetailPage() {
         // API 응답 전체를 my_scrap 상태로 설정
         setPost((prev) => (prev ? { ...prev, my_scrap: newScrap } : null));
       }
+      // 담아둔 글 목록(사이드바/내 정보)과, 다시 들어왔을 때의 글 상세(my_scrap)를 갱신한다.
+      queryClient.invalidateQueries({ queryKey: ["archives"] });
+      queryClient.invalidateQueries({ queryKey: ["article", post.id] });
     } catch (error: any) {
       console.error("스크랩 처리 오류:", error);
       const errorMessage =
@@ -459,14 +468,20 @@ export default function PostDetailPage() {
     if (window.confirm("정말로 이 게시물을 삭제하시겠습니까?")) {
       try {
         await deletePost(postId!, scope);
+        // 지금 보고 있는 글은 서버에서 사라졌으므로, 상세 쿼리를 바로 refetch하면 404 → 에러 페이지로 넘어간다.
+        // stale 표시만 하고(refetchActive: false) 목록 페이지로 보낸다. 목록은 마운트될 때 새로 받아온다.
+        await invalidateArticleQueries({ refetchActive: false });
         alert("게시물이 삭제되었습니다.");
-        router.push(
+        // replace: 뒤로가기로 삭제된 글에 다시 들어가지 않도록 기록을 교체한다.
+        router.replace(
           scope?.courseId != null
             ? `/course_board/${scope.courseId}`
             : scope?.stdDeptId
               ? `/major_board/${scope.stdDeptId}`
-              : "/",
-        ); // 삭제 후 게시판 또는 홈으로 이동
+              : post?.parent_board?.slug
+                ? `/board?board=${post.parent_board.slug}`
+                : "/board",
+        ); // 삭제 후 글이 있던 게시판 목록으로 이동
       } catch (error: any) {
         console.error("게시물 삭제 실패:", error);
         const errorMessage =
