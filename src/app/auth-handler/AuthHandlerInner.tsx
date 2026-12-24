@@ -43,6 +43,7 @@ export default function AuthHandlerInner() {
         return;
       }
       queryClient.removeQueries({ queryKey: ["me"] });
+      queryClient.removeQueries({ queryKey: ["boards"] });
 
       if (link) {
         const host = window.location.protocol + "//" + window.location.host;
