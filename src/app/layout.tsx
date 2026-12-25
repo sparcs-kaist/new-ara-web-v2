@@ -106,6 +106,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <head>
+        {/* 링크 미리보기(Slack, 카카오톡 등). 이 layout은 "use client"라 metadata를 export할 수 없어 직접 넣는다.
+            클라이언트 컴포넌트도 첫 HTML은 서버에서 만들어지므로 크롤러가 이 태그를 읽을 수 있다. */}
+        <title>Ara</title>
+        <meta name="description" content="KAIST 구성원을 위한 커뮤니티, Ara" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Ara" />
+        <meta property="og:title" content="Ara" />
+        <meta property="og:description" content="KAIST 구성원을 위한 커뮤니티, Ara" />
+        <meta property="og:image" content="https://newara.sparcs.org/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <link
           href="https://fonts.googleapis.com/icon?family=Material+Icons"
           rel="stylesheet"
