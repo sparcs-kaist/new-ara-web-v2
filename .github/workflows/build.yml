@@ -39,6 +39,9 @@ jobs:
       - name: Attachment upload regression tests
         run: npm run test:attachments
 
+      - name: Channel Talk tests
+        run: npm run test:channeltalk
+
       - name: Lint
         run: npm run lint
 

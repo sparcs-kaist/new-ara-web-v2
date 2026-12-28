@@ -6,10 +6,12 @@ import React from "react";
 import "./globals.css";
 import NavBar from "@/components/NavBar/NavBar";
 import Footer from "@/components/Footer/Footer";
+import ChannelTalkProvider from "@/components/ChannelTalk/ChannelTalkProvider";
 import "@/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { fetchMe } from "@/lib/api/user";
+import { clearChannelTalkSession } from "@/lib/channelTalk";
 import { isInShell } from "@/app/web_view/_bridge/isInShell";
 import { ShellBackHandler } from "@/app/web_view/_components/ShellBackHandler";
 
@@ -30,6 +32,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (pathname === "/login") {
+      // 로그아웃과 세션 만료 모두 여기로 온다. 다음 유저에게 이전 유저의 채널톡 대화가 보이지 않게 한다.
+      clearChannelTalkSession();
       setIsLoggedIn(false);
       return;
     }
@@ -61,6 +65,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
     checkAuth();
   }, [pathname]);
+
+  // WebView는 앱 자체 UI(하단 탭 등)가 있어서 채널톡을 띄우지 않는다.
+  const showChannelTalk =
+    isLoggedIn === true && pathname !== "/login" && !pathname.startsWith("/web_view");
 
   const renderContent = () => {
     if (pathname === "/login") {
@@ -126,6 +134,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="h-screen">
         {!pathname.startsWith("/web_view") && <ShellBackHandler />}
         {renderContent()}
+        {/* 페이지를 이동해도 다시 부팅하지 않도록 renderContent 밖에 한 번만 둔다. */}
+        {showChannelTalk && (
+          <QueryClientProvider client={queryClient}>
+            <ChannelTalkProvider />
+          </QueryClientProvider>
+        )}
       </body>
     </html>
   );
