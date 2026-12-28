@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import * as ChannelService from "@channel.io/channel-web-sdk-loader";
+import { channelTalkPluginKey } from "@/lib/channelTalk";
 
 export default function Footer() {
   return (
@@ -24,8 +26,19 @@ export default function Footer() {
           <Link href="/tos" className="cursor-pointer hover:text-ara_red transition">이용약관</Link>
           <span className="mx-1 text-gray-300 select-none">|</span>
           <Link href="/makers" className="cursor-pointer hover:text-ara_red transition">만든 사람들</Link>
-          <span className="mx-1 text-gray-300 select-none">|</span>
-          <span className="cursor-pointer hover:text-ara_red transition">채팅 문의</span>
+          {/* 채널톡을 쓸 수 없으면 숨긴다. 이때는 아래의 이메일이 문의 수단이 된다. */}
+          {channelTalkPluginKey && (
+            <>
+              <span className="mx-1 text-gray-300 select-none">|</span>
+              <button
+                type="button"
+                onClick={() => ChannelService.showMessenger()}
+                className="cursor-pointer hover:text-ara_red transition"
+              >
+                채팅 문의
+              </button>
+            </>
+          )}
         </div>
         <div className="mb-1">
           본 서비스 내의 모든 게시물은 KAIST 학내 구성원만 접근 가능하며, 외부로의 무단 유출 및 전재를 금합니다.

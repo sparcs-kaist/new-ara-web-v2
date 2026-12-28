@@ -3,6 +3,9 @@ WORKDIR /usr/src/app
 COPY ["package.json", "package-lock.json*", "npm-shrinkwrap.json*", "./"]
 ENV NEXT_PUBLIC_APP_ENV=development
 RUN npm install --silent
+# .env는 이미지에 복사되지 않으므로(.dockerignore) 빌드 인자로 받는다. 비어 있으면 채널톡을 끈다.
+ARG NEXT_PUBLIC_CHANNELTALK_PLUGIN_KEY=""
+ARG NEXT_PUBLIC_CHANNELTALK_BUTTON_HIDDEN="false"
 COPY . .
 RUN npm run build:server
 
