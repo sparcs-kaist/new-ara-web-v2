@@ -8,15 +8,17 @@ import NavBar from "@/components/NavBar/NavBar";
 import Footer from "@/components/Footer/Footer";
 import ChannelTalkProvider from "@/components/ChannelTalk/ChannelTalkProvider";
 import "@/i18n";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { isCancelledError, QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { fetchMe } from "@/lib/api/user";
+import { meQueryOptions } from "@/lib/query/user";
 import { clearChannelTalkSession } from "@/lib/channelTalk";
 import { isInShell } from "@/app/web_view/_bridge/isInShell";
 import { ShellBackHandler } from "@/app/web_view/_components/ShellBackHandler";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null);
+  const [mounted, setMounted] = useState(false);
+  // 채널톡을 띄울지 정할 때만 쓴다. 화면 렌더링은 이 값을 기다리지 않는다.
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const pathname = usePathname();
 
   // Vue -> Next.js 마이그레이션 : Vue의 Service Worker가 남아 있는 문제가 있음
@@ -30,10 +32,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  useEffect(() => setMounted(true), []);
+
+  // 로그인 확인. 화면을 막지 않고 페이지와 동시에 진행하고, 실패하면 로그인 페이지로 보낸다.
+  // /auth-handler 는 로그인을 처리하는 중이므로 확인하지 않는다.
   useEffect(() => {
-    if (pathname === "/login") {
-      // 로그아웃과 세션 만료 모두 여기로 온다. 다음 유저에게 이전 유저의 채널톡 대화가 보이지 않게 한다.
-      clearChannelTalkSession();
+    if (pathname === "/login" || pathname === "/auth-handler") {
+      // 로그아웃과 세션 만료 모두 /login으로 온다. 다음 유저에게 이전 유저의 채널톡 대화가 보이지 않게 한다.
+      if (pathname === "/login") clearChannelTalkSession();
       setIsLoggedIn(false);
       return;
     }
@@ -41,23 +47,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // The WebView shell owns its own auth flow (Main page redirects to
     // /web_view/Login on 401). Bouncing /web_view/* into the desktop
     // /login here would pop the user out of the WebView entirely.
-    if (pathname.startsWith("/web_view")) {
-      setIsLoggedIn(true);
-      return;
-    }
+    if (pathname.startsWith("/web_view")) return;
 
     async function checkAuth() {
       try {
-        // useMe와 같은 ['me'] 캐시를 채운다. 그래서 NavBar/프로필 박스가 /me를 다시 요청하지 않고,
-        // 페이지를 이동할 때도 5분 동안은 요청 없이 캐시로 확인한다.
-        await queryClient.fetchQuery({
-          queryKey: ["me"],
-          queryFn: fetchMe,
-          staleTime: 300000,
-          retry: false,
-        });
+        await queryClient.fetchQuery(meQueryOptions);
         setIsLoggedIn(true);
-      } catch {
+      } catch (error) {
+        if (isCancelledError(error)) return;
         console.error("인증 실패, 로그인 페이지로 리다이렉트합니다.");
         window.location.href = isInShell() ? "/web_view/Login" : "/login";
       }
@@ -68,10 +65,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   // WebView는 앱 자체 UI(하단 탭 등)가 있어서 채널톡을 띄우지 않는다.
   const showChannelTalk =
-    isLoggedIn === true && pathname !== "/login" && !pathname.startsWith("/web_view");
+    isLoggedIn &&
+    pathname !== "/login" &&
+    pathname !== "/auth-handler" &&
+    !pathname.startsWith("/web_view");
 
   const renderContent = () => {
-    if (pathname === "/login") {
+    // 네비게이션 바의 /me 요청이 401 을 받으면 로그인 처리가 끊기므로 /auth-handler 도 본문만 그린다
+    if (pathname === "/login" || pathname === "/auth-handler") {
       return (
         <QueryClientProvider client={queryClient}>
           <main className="h-full">{children}</main>
@@ -79,7 +80,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       );
     }
 
-    if (isLoggedIn === null) {
+    // 페이지들은 브라우저에서만 렌더링한다 (서버 렌더링 시 hydration 불일치 방지)
+    if (!mounted) {
       return (
         <QueryClientProvider client={queryClient}>
           <div className="flex items-center justify-center min-h-screen">

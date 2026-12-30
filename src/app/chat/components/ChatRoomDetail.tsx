@@ -7,7 +7,7 @@ import MessageBox from './MessageBox';
 import ImageMessage from './ImageMessage';
 import FileMessage from './FileMessage';
 import { fetchChatMessages, fetchChatRoomDetail } from '@/lib/api/chat';
-import { fetchMe } from '@/lib/api/user';
+import { useMe } from '@/lib/query/user';
 // import { uploadAttachments } from '@/lib/api/post';
 // import { sendAttachmentMessage } from '@/lib/api/chat';
 import { deleteMessage, leaveChatRoom, blockChatRoom, deleteChatRoom, blockDM, createInvitation } from '@/lib/api/chat';
@@ -106,7 +106,8 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
     const router = useRouter();
     const [messages, setMessages] = useState<Message[]>([]);
     const [loadingMessages, setLoadingMessages] = useState(false);
-    const [myId, setMyId] = useState<number | null>(null);
+    const { data: me } = useMe();
+    const myId: number | null = me?.user ?? null;
     const chatEndRef = useRef<HTMLDivElement>(null);
     const messageContainerRef = useRef<HTMLDivElement>(null);
 
@@ -135,13 +136,6 @@ export default function ChatRoomDetail({ roomId, room, onMenuClick, exitTo = '/c
         : !partnerMember.user ? null
         : { id: partnerMember.user.id, nickname: partnerMember.user.profile?.nickname ?? '', picture: partnerMember.user.profile?.picture };
     const title = (room && displayRoomTitle(room, headerPartner, myId)) ?? party?.store_name ?? `채팅방 #${roomId}`;
-
-    useEffect(() => {
-        fetchMe()
-            .then((data) => {
-                setMyId(data.user);
-            });
-    }, []);
 
     useEffect(() => {
         if (!roomId) return;
