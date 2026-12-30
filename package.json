@@ -8,6 +8,7 @@
     "start": "next start",
     "test:attachments": "node --test tests/attachment-upload.test.cjs",
     "test:channeltalk": "node --test tests/channel-talk.test.cjs",
+    "test:auth-redirect": "node --test tests/auth-redirect.test.cjs",
     "lint": "next lint",
     "lint:package": "eslint packages/keyboard-inset/src",
     "build:server": "next build"

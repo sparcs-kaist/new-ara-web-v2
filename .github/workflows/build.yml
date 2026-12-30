@@ -42,6 +42,9 @@ jobs:
       - name: Channel Talk tests
         run: npm run test:channeltalk
 
+      - name: Auth redirect tests
+        run: npm run test:auth-redirect
+
       - name: Lint
         run: npm run lint
 
