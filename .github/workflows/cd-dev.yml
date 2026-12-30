@@ -41,5 +41,8 @@ jobs:
           context: .
           file: ./Dockerfile.dev
           push: true
+          build-args: |
+            NEXT_PUBLIC_CHANNELTALK_PLUGIN_KEY=${{ vars.CHANNELTALK_PLUGIN_KEY }}
+            NEXT_PUBLIC_CHANNELTALK_BUTTON_HIDDEN=${{ vars.CHANNELTALK_BUTTON_HIDDEN }}
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
